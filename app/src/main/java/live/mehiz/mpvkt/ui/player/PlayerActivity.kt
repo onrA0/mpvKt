@@ -51,6 +51,8 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import live.mehiz.mpvkt.App
+import live.mehiz.mpvkt.presentation.tv.isDpadKey
+import live.mehiz.mpvkt.presentation.tv.recoverTvFocus
 import live.mehiz.mpvkt.ui.player.controls.PlayerControls
 import live.mehiz.mpvkt.ui.theme.MpvKtTheme
 
@@ -532,10 +534,17 @@ class PlayerActivity : AppCompatActivity() {
       // Kontroller açıkken her tuş otomatik gizleme sayacını sıfırlasın
       viewModel.remoteKeyTick.update { it + 1 }
     }
-    return super.dispatchKeyEvent(event)
+    val handled = super.dispatchKeyEvent(event)
+    if (handled) return true
+    // Menü açık ama hiçbir öğe odakta değilse: odağı menüye taşı
+    if (uiOpen && recoverTvFocus(event)) return true
+    // Menü açıkken ok tuşları asla oynatıcıya/mpv'ye gitmesin (videoyu sarmasın)
+    return uiOpen && event.isDpadKey()
   }
 
   override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+    // Kumanda ok/OK tuşları dispatchKeyEvent'te ele alınıyor; burada tüketme ki odak kurtarma çalışsın
+    if (service != null && event != null && event.isDpadKey()) return false
     if (service == null) return super.onKeyDown(keyCode, event)
     when (keyCode) {
       KeyEvent.KEYCODE_VOLUME_UP -> {
@@ -569,8 +578,11 @@ class PlayerActivity : AppCompatActivity() {
     return true
   }
 
-  override fun onKeyUp(keyCode: Int, event: KeyEvent?): Boolean =
-    (service != null && event != null && player.onKey(event)) || super.onKeyUp(keyCode, event)
+  override fun onKeyUp(keyCode: Int, event: KeyEvent?): Boolean {
+    // Ok/OK tuşlarını mpv'ye gönderme: mpv bunları kendi başına "sar" komutu olarak yorumluyor
+    if (event != null && event.isDpadKey()) return super.onKeyUp(keyCode, event)
+    return (service != null && event != null && player.onKey(event)) || super.onKeyUp(keyCode, event)
+  }
 
   companion object {
     // action of result intent

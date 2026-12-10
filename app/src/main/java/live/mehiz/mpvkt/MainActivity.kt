@@ -1,6 +1,7 @@
 package live.mehiz.mpvkt
 
 import android.os.Bundle
+import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -32,6 +33,7 @@ import live.mehiz.mpvkt.App
 import live.mehiz.mpvkt.preferences.preference.collectAsState
 import live.mehiz.mpvkt.presentation.Screen
 import live.mehiz.mpvkt.presentation.tv.AutoFocusGroup
+import live.mehiz.mpvkt.presentation.tv.recoverTvFocus
 import live.mehiz.mpvkt.ui.home.HomeScreen
 import live.mehiz.mpvkt.ui.theme.DarkMode
 import live.mehiz.mpvkt.ui.theme.MpvKtTheme
@@ -54,6 +56,10 @@ class MainActivity : ComponentActivity() {
       MpvKtTheme { Surface { Navigator() } }
     }
   }
+
+  // TV kumandası: tuş hiçbir öğeye ulaşmadıysa odağı açık ekrana taşı
+  override fun dispatchKeyEvent(event: KeyEvent): Boolean =
+    super.dispatchKeyEvent(event) || recoverTvFocus(event)
 
   @Composable
   fun Navigator() {
