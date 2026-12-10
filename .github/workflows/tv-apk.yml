@@ -1,0 +1,33 @@
+name: TV APK
+
+on:
+  workflow_dispatch:
+  push:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: 21
+          cache: 'gradle'
+
+      - name: Build (preview = debug anahtarıyla imzalı, doğrudan kurulabilir)
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assemblePreview
+
+      - name: Upload APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: mpvKt-TV
+          path: |
+            app/build/outputs/apk/preview/app-universal-preview.apk
+            app/build/outputs/apk/preview/app-armeabi-v7a-preview.apk
+            app/build/outputs/apk/preview/app-arm64-v8a-preview.apk

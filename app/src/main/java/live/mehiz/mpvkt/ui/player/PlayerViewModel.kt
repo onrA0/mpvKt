@@ -106,6 +106,9 @@ class PlayerViewModel(
   val areControlsLocked = _areControlsLocked.asStateFlow()
 
   val playerUpdate = MutableStateFlow<PlayerUpdates>(PlayerUpdates.None)
+
+  // TV: kumanda tuşuna her basıldığında artar, kontrollerin otomatik gizlenme sayacını sıfırlar
+  val remoteKeyTick = MutableStateFlow(0)
   val sheetShown = MutableStateFlow(Sheets.None)
   val panelShown = MutableStateFlow(Panels.None)
 

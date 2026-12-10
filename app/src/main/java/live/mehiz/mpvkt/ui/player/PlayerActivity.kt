@@ -22,6 +22,7 @@ import android.view.KeyEvent
 import android.view.View
 import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -96,6 +97,18 @@ class PlayerActivity : AppCompatActivity() {
     val serviceIntent = Intent(this, MediaPlaybackService::class.java)
     startService(serviceIntent)
     bindService(serviceIntent, serviceConnection, BIND_AUTO_CREATE)
+    // Android 13+ (predictive back) cihazlarda da Geri tuşu onBackPressed() mantığından geçsin
+    onBackPressedDispatcher.addCallback(
+      this,
+      object : OnBackPressedCallback(true) {
+        override fun handleOnBackPressed() {
+          isEnabled = false
+          @Suppress("DEPRECATION")
+          this@PlayerActivity.onBackPressed()
+          isEnabled = true
+        }
+      },
+    )
   }
 
   private fun onPlayerReady(service: MediaPlaybackService) {
@@ -323,6 +336,18 @@ class PlayerActivity : AppCompatActivity() {
   @SuppressLint("NewApi")
   @Deprecated("Deprecated in Java")
   override fun onBackPressed() {
+    // TV: Geri tuşu önce açık menüyü/kontrolleri kapatsın
+    if (service != null) {
+      if (viewModel.sheetShown.value != Sheets.None || viewModel.panelShown.value != Panels.None) {
+        viewModel.sheetShown.update { Sheets.None }
+        viewModel.panelShown.update { Panels.None }
+        return
+      }
+      if (viewModel.controlsShown.value) {
+        viewModel.hideControls()
+        return
+      }
+    }
     if (shouldEnterPip) {
       if (viewModel.sheetShown.value == Sheets.None && viewModel.panelShown.value == Panels.None) {
         enterPictureInPictureMode()
@@ -458,6 +483,56 @@ class PlayerActivity : AppCompatActivity() {
     }
   }
 
+  // TV kumandası: kontroller kapalıyken tuşları Compose'dan önce yakala
+  @Suppress("CyclomaticComplexMethod", "ReturnCount")
+  override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+    if (service == null) return super.dispatchKeyEvent(event)
+    val down = event.action == KeyEvent.ACTION_DOWN
+    val firstPress = down && event.repeatCount == 0
+    val uiOpen = viewModel.controlsShown.value ||
+      viewModel.sheetShown.value != Sheets.None ||
+      viewModel.panelShown.value != Panels.None
+
+    when (event.keyCode) {
+      KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE,
+      KeyEvent.KEYCODE_MEDIA_PLAY,
+      KeyEvent.KEYCODE_MEDIA_PAUSE,
+      -> {
+        if (firstPress) viewModel.pauseUnpause()
+        return true
+      }
+    }
+
+    if (!uiOpen) {
+      when (event.keyCode) {
+        KeyEvent.KEYCODE_DPAD_CENTER,
+        KeyEvent.KEYCODE_ENTER,
+        KeyEvent.KEYCODE_NUMPAD_ENTER,
+        KeyEvent.KEYCODE_DPAD_UP,
+        KeyEvent.KEYCODE_DPAD_DOWN,
+        KeyEvent.KEYCODE_MENU,
+        -> {
+          if (firstPress) viewModel.showControls()
+          return true
+        }
+
+        KeyEvent.KEYCODE_DPAD_LEFT -> {
+          if (down) viewModel.leftSeek()
+          return true
+        }
+
+        KeyEvent.KEYCODE_DPAD_RIGHT -> {
+          if (down) viewModel.rightSeek()
+          return true
+        }
+      }
+    } else if (down) {
+      // Kontroller açıkken her tuş otomatik gizleme sayacını sıfırlasın
+      viewModel.remoteKeyTick.update { it + 1 }
+    }
+    return super.dispatchKeyEvent(event)
+  }
+
   override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
     if (service == null) return super.onKeyDown(keyCode, event)
     when (keyCode) {
@@ -471,9 +546,9 @@ class PlayerActivity : AppCompatActivity() {
         viewModel.displayVolumeSlider()
       }
 
-      KeyEvent.KEYCODE_DPAD_RIGHT -> viewModel.handleLeftDoubleTap()
+      KeyEvent.KEYCODE_DPAD_RIGHT -> viewModel.handleRightDoubleTap()
 
-      KeyEvent.KEYCODE_DPAD_LEFT -> viewModel.handleRightDoubleTap()
+      KeyEvent.KEYCODE_DPAD_LEFT -> viewModel.handleLeftDoubleTap()
 
       KeyEvent.KEYCODE_SPACE -> viewModel.pauseUnpause()
 

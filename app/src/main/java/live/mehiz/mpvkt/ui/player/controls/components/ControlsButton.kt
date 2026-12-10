@@ -3,7 +3,10 @@ package live.mehiz.mpvkt.ui.player.controls.components
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.indication
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -15,6 +18,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -37,6 +41,7 @@ fun ControlsButton(
   color: Color = Color.White,
 ) {
   val interactionSource = remember { MutableInteractionSource() }
+  val isFocused by interactionSource.collectIsFocusedAsState()
 
   val clickEvent = LocalPlayerButtonsClickEvent.current
   Box(
@@ -51,6 +56,7 @@ fun ControlsButton(
         indication = null,
       )
       .clip(CircleShape)
+      .tvFocusBorder(isFocused)
       .indication(
         interactionSource,
         ripple(),
@@ -77,6 +83,7 @@ fun ControlsButton(
   color: Color = Color.White,
 ) {
   val interactionSource = remember { MutableInteractionSource() }
+  val isFocused by interactionSource.collectIsFocusedAsState()
 
   val clickEvent = LocalPlayerButtonsClickEvent.current
   Box(
@@ -92,6 +99,7 @@ fun ControlsButton(
 
       )
       .clip(CircleShape)
+      .tvFocusBorder(isFocused)
       .indication(
         interactionSource,
         ripple(),
@@ -114,3 +122,13 @@ private fun PreviewControlsButton() {
     onClick = {},
   )
 }
+
+// TV kumandasıyla gezinirken odaklanan butonun etrafına beyaz çerçeve çizer
+fun Modifier.tvFocusBorder(focused: Boolean): Modifier =
+  if (focused) {
+    this
+      .border(3.dp, Color.White, CircleShape)
+      .background(Color.White.copy(alpha = 0.2f), CircleShape)
+  } else {
+    this
+  }

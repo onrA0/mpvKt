@@ -36,6 +36,10 @@ import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import live.mehiz.mpvkt.ui.player.controls.components.tvFocusBorder
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -122,6 +126,7 @@ fun PlayerControls(viewModel: PlayerViewModel, onBackPress: () -> Unit, modifier
   val thumbnailAspect by thumbnailer.aspect.collectAsState()
   LaunchedEffect(seekPreviewPosition) { thumbnailer.request(seekPreviewPosition?.roundToInt()) }
   var resetControls by remember { mutableStateOf(true) }
+  val remoteKeyTick by viewModel.remoteKeyTick.collectAsState()
   val seekText by viewModel.seekText.collectAsState()
   val currentChapter by playback.chapter.collectAsState()
   val decoder by playerManager.video.decoder.collectAsState()
@@ -152,6 +157,7 @@ fun PlayerControls(viewModel: PlayerViewModel, onBackPress: () -> Unit, modifier
     paused,
     seekbarDragPosition,
     resetControls,
+    remoteKeyTick,
   ) {
     if (controlsShown && !paused && seekbarDragPosition == null) {
       delay(playerTimeToDisappear.toLong().milliseconds)
@@ -349,6 +355,8 @@ fun PlayerControls(viewModel: PlayerViewModel, onBackPress: () -> Unit, modifier
           val showLoadingCircle by playerPreferences.showLoadingCircle.collectAsState()
           val icon = AnimatedImageVector.animatedVectorResource(R.drawable.anim_play_to_pause)
           val interaction = remember { MutableInteractionSource() }
+          val playFocusRequester = remember { FocusRequester() }
+          val isPlayFocused by interaction.collectIsFocusedAsState()
           when {
             gestureSeekAmount != null -> {
               Text(
@@ -377,7 +385,9 @@ fun PlayerControls(viewModel: PlayerViewModel, onBackPress: () -> Unit, modifier
               painter = rememberAnimatedVectorPainter(icon, !paused),
               modifier = Modifier
                 .size(96.dp)
+                .focusRequester(playFocusRequester)
                 .clip(CircleShape)
+                .tvFocusBorder(isPlayFocused)
                 .clickable(
                   interaction,
                   ripple(),
@@ -386,6 +396,12 @@ fun PlayerControls(viewModel: PlayerViewModel, onBackPress: () -> Unit, modifier
                 .padding(MaterialTheme.spacing.medium),
               contentDescription = null,
             )
+          }
+          // TV: kontroller açılınca odak Oynat/Duraklat butonuna gelsin
+          LaunchedEffect(controlsShown, areControlsLocked) {
+            if (controlsShown && !areControlsLocked) {
+              runCatching { playFocusRequester.requestFocus() }
+            }
           }
         }
         AnimatedVisibility(
