@@ -483,15 +483,17 @@ class PlayerActivity : AppCompatActivity() {
     }
   }
 
+  private fun isPlayerUiOpen() = viewModel.controlsShown.value ||
+    viewModel.sheetShown.value != Sheets.None ||
+    viewModel.panelShown.value != Panels.None
+
   // TV kumandası: kontroller kapalıyken tuşları Compose'dan önce yakala
   @Suppress("CyclomaticComplexMethod", "ReturnCount")
   override fun dispatchKeyEvent(event: KeyEvent): Boolean {
     if (service == null) return super.dispatchKeyEvent(event)
     val down = event.action == KeyEvent.ACTION_DOWN
     val firstPress = down && event.repeatCount == 0
-    val uiOpen = viewModel.controlsShown.value ||
-      viewModel.sheetShown.value != Sheets.None ||
-      viewModel.panelShown.value != Panels.None
+    val uiOpen = isPlayerUiOpen()
 
     when (event.keyCode) {
       KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE,
@@ -546,9 +548,9 @@ class PlayerActivity : AppCompatActivity() {
         viewModel.displayVolumeSlider()
       }
 
-      KeyEvent.KEYCODE_DPAD_RIGHT -> viewModel.handleRightDoubleTap()
+      KeyEvent.KEYCODE_DPAD_RIGHT -> if (!isPlayerUiOpen()) viewModel.handleRightDoubleTap()
 
-      KeyEvent.KEYCODE_DPAD_LEFT -> viewModel.handleLeftDoubleTap()
+      KeyEvent.KEYCODE_DPAD_LEFT -> if (!isPlayerUiOpen()) viewModel.handleLeftDoubleTap()
 
       KeyEvent.KEYCODE_SPACE -> viewModel.pauseUnpause()
 

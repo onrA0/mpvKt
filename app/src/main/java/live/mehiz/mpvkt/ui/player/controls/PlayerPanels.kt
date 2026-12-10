@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import live.mehiz.mpvkt.App
 import live.mehiz.mpvkt.preferences.SubtitleJustification
+import live.mehiz.mpvkt.presentation.tv.AutoFocusGroup
 import live.mehiz.mpvkt.ui.player.DebandSettings
 import live.mehiz.mpvkt.ui.player.Debanding
 import live.mehiz.mpvkt.ui.player.Panels
@@ -97,6 +98,7 @@ fun PlayerPanels(
     },
     modifier = modifier,
   ) { currentPanel ->
+    AutoFocusGroup(initialDelayMs = 300, key = currentPanel) {
     when (currentPanel) {
       Panels.None -> {
         Box(Modifier.fillMaxHeight())
@@ -176,6 +178,7 @@ fun PlayerPanels(
           onFilterReset = onFilterReset,
         )
       }
+    }
     }
   }
 }

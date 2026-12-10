@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import live.mehiz.mpvkt.database.entities.CustomButtonEntity
+import live.mehiz.mpvkt.presentation.tv.notFocusable
 import live.mehiz.mpvkt.ui.player.controls.components.ControlsButton
 import live.mehiz.mpvkt.ui.theme.spacing
 
@@ -36,7 +37,7 @@ fun BottomRightPlayerControls(
   Row(modifier) {
     if (customButton != null) {
       Box(modifier = Modifier.padding(end = MaterialTheme.spacing.smaller)) {
-        Button(onClick = {}) {
+        Button(onClick = {}, modifier = Modifier.notFocusable()) {
           Text(text = customButtonTitle)
         }
         Box(

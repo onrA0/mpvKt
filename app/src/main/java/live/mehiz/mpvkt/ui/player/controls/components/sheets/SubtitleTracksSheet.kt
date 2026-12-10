@@ -21,6 +21,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import kotlinx.collections.immutable.ImmutableList
 import live.mehiz.mpvkt.R
+import live.mehiz.mpvkt.presentation.tv.notFocusable
 import live.mehiz.mpvkt.ui.player.TrackNode
 import live.mehiz.mpvkt.ui.theme.spacing
 import me.zhanghai.compose.preference.FooterPreference
@@ -85,6 +86,7 @@ fun SubtitleTrackRow(title: String, selected: Int, onClick: () -> Unit, modifier
     Checkbox(
       selected > -1,
       onCheckedChange = { _ -> onClick() },
+      modifier = Modifier.notFocusable(),
     )
     Text(
       title,

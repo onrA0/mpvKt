@@ -5,6 +5,7 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material.ripple.RippleAlpha
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RippleConfiguration
 import androidx.compose.material3.darkColorScheme
@@ -124,8 +125,12 @@ fun MpvKtTheme(content: @Composable () -> Unit) {
   ) {
     MaterialTheme(
       colorScheme = colorScheme,
-      content = content,
-    )
+    ) {
+      CompositionLocalProvider(
+        LocalRippleConfiguration provides tvRippleConfiguration,
+        content = content,
+      )
+    }
   }
 }
 
@@ -134,6 +139,19 @@ enum class DarkMode(@StringRes val titleRes: Int) {
   Light(R.string.pref_appearance_darkmode_light),
   System(R.string.pref_appearance_darkmode_system),
 }
+
+// TV kumandasıyla gezinirken odaklanan öğe net görünsün (varsayılan odak vurgusu çok soluk)
+private const val TV_FOCUSED_ALPHA = .3f
+
+@OptIn(ExperimentalMaterial3Api::class)
+private val tvRippleConfiguration = RippleConfiguration(
+  rippleAlpha = RippleAlpha(
+    draggedAlpha = .16f,
+    focusedAlpha = TV_FOCUSED_ALPHA,
+    hoveredAlpha = .08f,
+    pressedAlpha = .12f,
+  ),
+)
 
 private const val RIPPLE_DRAGGED_ALPHA = .5f
 private const val RIPPLE_FOCUSED_ALPHA = .6f

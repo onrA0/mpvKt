@@ -53,6 +53,8 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
+import live.mehiz.mpvkt.presentation.tv.AutoFocusGroup
+import live.mehiz.mpvkt.presentation.tv.notFocusable
 
 private val sheetAnimationSpec = tween<Float>(350)
 
@@ -101,6 +103,7 @@ fun PlayerSheet(
   }
   Box(
     modifier = Modifier
+      .notFocusable()
       .clickable(
         interactionSource = remember { MutableInteractionSource() },
         indication = null,
@@ -120,6 +123,7 @@ fun PlayerSheet(
     Surface(
       modifier = Modifier
         .sizeIn(maxWidth = maxWidth, maxHeight = maxHeight)
+        .notFocusable()
         .clickable(
           interactionSource = remember { MutableInteractionSource() },
           indication = null,
@@ -155,7 +159,8 @@ fun PlayerSheet(
           enabled = anchoredDraggableState.targetValue == 0,
           onBack = internalOnDismissRequest,
         )
-        content()
+        // TV: menü açılınca odak ilk seçeneğe gelsin
+        AutoFocusGroup(initialDelayMs = 350) { content() }
       },
     )
 

@@ -20,6 +20,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import kotlinx.collections.immutable.ImmutableList
 import live.mehiz.mpvkt.R
+import live.mehiz.mpvkt.presentation.tv.notFocusable
 import live.mehiz.mpvkt.ui.player.TrackNode
 import live.mehiz.mpvkt.ui.theme.spacing
 
@@ -70,6 +71,7 @@ fun AudioTrackRow(title: String, isSelected: Boolean, onClick: () -> Unit, modif
     RadioButton(
       isSelected,
       onClick,
+      modifier = Modifier.notFocusable(),
     )
     Text(
       title,

@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.ImmutableList
 import live.mehiz.mpvkt.R
 import live.mehiz.mpvkt.presentation.components.PlayerSheet
+import live.mehiz.mpvkt.presentation.tv.notFocusable
 import live.mehiz.mpvkt.ui.player.TrackNode
 import live.mehiz.mpvkt.ui.theme.spacing
 
@@ -69,6 +70,7 @@ fun AddTrackRow(
   ) {
     Row(
       modifier = Modifier
+        .notFocusable()
         .clickable(onClick = onClick)
         .fillMaxHeight()
         .weight(1f)

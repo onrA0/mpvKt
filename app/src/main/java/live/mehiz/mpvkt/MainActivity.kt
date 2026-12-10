@@ -14,10 +14,12 @@ import androidx.compose.animation.slideIn
 import androidx.compose.animation.slideOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.toArgb
@@ -29,6 +31,7 @@ import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
 import live.mehiz.mpvkt.App
 import live.mehiz.mpvkt.preferences.preference.collectAsState
 import live.mehiz.mpvkt.presentation.Screen
+import live.mehiz.mpvkt.presentation.tv.AutoFocusGroup
 import live.mehiz.mpvkt.ui.home.HomeScreen
 import live.mehiz.mpvkt.ui.theme.DarkMode
 import live.mehiz.mpvkt.ui.theme.MpvKtTheme
@@ -62,7 +65,12 @@ class MainActivity : ComponentActivity() {
       NavDisplay(
         backStack = backstack,
         onBack = { backstack.removeLastOrNull() },
-        entryProvider = { route -> NavEntry(route) { (it as Screen).Content() } },
+        entryProvider = { route ->
+          NavEntry(route) {
+            // TV: yeni ekran açılınca odak ilk öğeye gelsin
+            AutoFocusGroup(Modifier.fillMaxSize(), initialDelayMs = 250) { (it as Screen).Content() }
+          }
+        },
         popTransitionSpec = {
           fadeIn(animationSpec = tween(220)) +
             slideIn(animationSpec = tween(220)) { IntOffset(-it.width / 2, 0) } togetherWith

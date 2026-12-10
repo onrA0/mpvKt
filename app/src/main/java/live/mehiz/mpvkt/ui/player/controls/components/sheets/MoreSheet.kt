@@ -57,6 +57,7 @@ import live.mehiz.mpvkt.R
 import live.mehiz.mpvkt.database.entities.CustomButtonEntity
 import live.mehiz.mpvkt.preferences.AudioChannels
 import live.mehiz.mpvkt.presentation.components.PlayerSheet
+import live.mehiz.mpvkt.presentation.tv.notFocusable
 import live.mehiz.mpvkt.ui.theme.spacing
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
@@ -184,6 +185,7 @@ fun MoreSheet(
                 label = { Text(text = button.title) },
                 selected = false,
                 interactionSource = inputChipInteractionSource,
+                modifier = Modifier.notFocusable(),
               )
               Box(
                 modifier = Modifier
